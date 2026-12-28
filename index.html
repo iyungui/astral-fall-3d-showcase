@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRAL FALL — 4-Class 3D Studio (Swordmaster · Archmage · Berserker · Ranger)</title>
+  <style>
+    :root {
+      --bg: #0D1018;
+      --panel: rgba(16, 21, 34, 0.92);
+      --border: rgba(197, 166, 107, 0.34);
+      --gold: #C5A66B;
+      --silver: #DCE4EF;
+      --blue: #769BFF;
+      --green: #4ADE80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 55% 35%, #1a233a 0%, var(--bg) 74%);
+      color: var(--silver);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    #canvas-container { width: 100%; height: 100%; }
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 340px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      line-height: 1.45;
+      max-height: calc(100vh - 54px);
+      overflow-y: auto;
+    }
+    .hud::-webkit-scrollbar { width: 5px; }
+    .hud::-webkit-scrollbar-thumb { background: rgba(197,166,107,0.35); border-radius: 4px; }
+    .hud h1 { font-size: 14.5px; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 2px; }
+    .subtitle { color: #94a3b8; font-size: 10.5px; margin-bottom: 9px; }
+    .section { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 9px; margin-top: 9px; }
+    .section-title {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--blue); margin-bottom: 6px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sub-cat { font-size: 10px; color: #94a3b8; margin: 5px 0 3px; font-weight: 600; }
+    .btn-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+    button {
+      background: rgba(118, 155, 255, 0.13);
+      border: 1px solid rgba(118, 155, 255, 0.32);
+      color: var(--silver);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: rgba(118, 155, 255, 0.28); }
+    button.active { background: var(--gold); color: #0D1018; border-color: var(--gold); font-weight: 700; }
+    button.class-btn { flex: 1; padding: 6px 8px; font-size: 11.5px; font-weight: 600; }
+    button.expr-auto.active { background: var(--green); color: #09130c; border-color: var(--green); }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; font-variant-numeric: tabular-nums; font-size: 11.5px; }
+    .stat-label { color: #94a3b8; }
+    .stat-val { text-align: right; font-weight: 600; color: #fff; }
+    .slider-row { display: grid; grid-template-columns: 52px 1fr 42px; align-items: center; gap: 6px; margin: 3px 0; font-size: 11px; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    #status-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    #toggle-hud {
+      position: fixed; top: 14px; right: 16px; z-index: 20;
+      background: var(--panel); border: 1px solid var(--border); color: var(--gold);
+      padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .hud.hidden { display: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <button id="toggle-hud">UI 숨기기</button>
+
+  <div class="hud">
+    <h1>ASTRAL FALL · 3D STUDIO</h1>
+    <div class="subtitle">Commercial PBR · UnrealBloom · CC0 Mocap · Multi-Class</div>
+
+    <div class="section">
+      <div class="section-title">Class Roster (4직업 전환)</div>
+      <div class="btn-row">
+        <button id="cls-sm" class="class-btn active">소드마스터</button>
+        <button id="cls-arc" class="class-btn">아크메이지</button>
+      </div>
+      <div class="btn-row">
+        <button id="cls-bsk" class="class-btn">버서커</button>
+        <button id="cls-rng" class="class-btn">레인저</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Camera & View</div>
+      <div class="btn-row">
+        <button id="cam-full" class="active">전신</button>
+        <button id="cam-face">얼굴 표정</button>
+        <button id="cam-action">전투 측면</button>
+        <button id="cam-back">후면</button>
+        <button id="btn-bloom" class="active">Bloom</button>
+        <button id="btn-turntable">Turntable</button>
+        <button id="btn-wire">Wire</button>
+        <button id="btn-bowstring" class="active" title="화살 발사·조준 시 활시위 당김 연동 (클릭 시 즉시 원본 고정 시위로 롤백)">활시위 연동</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-both" class="active">캐릭터+무기</button>
+        <button id="btn-char">캐릭터만</button>
+        <button id="btn-wpn">무기만</button>
+      </div>
+      <div class="sub-cat">장착 무기 선택 (Weapon)</div>
+      <div class="btn-row">
+        <button id="wpn-kat" class="active">성흔 도</button>
+        <button id="wpn-stf">성좌 지팡이</button>
+        <button id="wpn-gsw">버서커 대검</button>
+        <button id="wpn-bow">성좌 활</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Combat & Action (CC0 Mocap)</span>
+        <span id="active-anim-label" style="color:var(--gold); font-size:10px;">-</span>
+      </div>
+      <div class="sub-cat">전투 · 스킬 (Combat)</div>
+      <div class="btn-row" id="anim-combat"></div>
+      <div class="sub-cat">이동 · 회피 (Locomotion)</div>
+      <div class="btn-row" id="anim-move"></div>
+      <div class="sub-cat">반응 · 행동 (Action & Emotes)</div>
+      <div class="btn-row" id="anim-emote"></div>
+      <div class="slider-row"><span>속도</span><input id="anim-speed" type="range" min="0.25" max="1.5" step="0.05" value="1.00"><span id="v-speed">1.00x</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Facial Expressions (Morph)</span>
+        <span id="active-expr-label" style="color:var(--green); font-size:10px;">Auto-Sync</span>
+      </div>
+      <div class="btn-row" id="expr-buttons">
+        <button data-expr="auto" class="expr-auto active">동작 자동연동</button>
+        <button data-expr="Neutral">무표정</button>
+        <button data-expr="Fierce">전투 집중</button>
+        <button data-expr="Shout">기합</button>
+        <button data-expr="CalmSmile">여유 미소</button>
+        <button data-expr="Hit">피격</button>
+        <button data-expr="BrowUp">경계</button>
+        <button data-expr="Blink">눈 감기</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Telemetry (Live)</div>
+      <div class="stat-grid">
+        <span class="stat-label">CHR / WPN Tris</span><span class="stat-val" id="stat-tris">-</span>
+        <span class="stat-label">Rig / Morphs</span><span class="stat-val" id="stat-rig">-</span>
+        <span class="stat-label">Animations</span><span class="stat-val" id="stat-anims">-</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Socket_RightHand Fine Tune</div>
+      <div class="slider-row"><span>Rot X</span><input id="rx" type="range" min="-180" max="180" step="1" value="-35"><span id="v-rx">-35°</span></div>
+      <div class="slider-row"><span>Rot Y</span><input id="ry" type="range" min="-180" max="180" step="1" value="-18"><span id="v-ry">-18°</span></div>
+      <div class="slider-row"><span>Rot Z</span><input id="rz" type="range" min="-180" max="180" step="1" value="-22"><span id="v-rz">-22°</span></div>
+      <div class="slider-row"><span>Scale</span><input id="sc" type="range" min="0.5" max="1.6" step="0.02" value="1.00"><span id="v-sc">1.00</span></div>
+    </div>
+  </div>
+
+  <div id="status-bar">Initializing ASTRAL FALL 3D Studio...</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const statusEl = document.getElementById('status-bar');
+    const container = document.getElementById('canvas-container');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(0.85, 1.25, 3.05);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.30, 1.55);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+    let bloomEnabled = true;
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.78;
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf5, 2.25);
+    keyLight.position.set(2.4, 3.8, 3.2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe4eeff, 1.12);
+    fillLight.position.set(-2.2, 2.0, 2.6);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x6494ff, 2.25);
+    rimLight.position.set(-2.5, 2.8, -2.5);
+    scene.add(rimLight);
+
+    scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x0d1018, 0.72));
+
+    const grid = new THREE.GridHelper(6, 24, 0xc5a66b, 0x24304a);
+    grid.material.opacity = 0.35;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.95, 0);
+    controls.enableDamping = true;
+    controls.update();
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    const weaponPivot = new THREE.Group();
+    weaponPivot.name = 'WeaponSocketOffset';
+
+    const soloWeaponHolder = new THREE.Group();
+    soloWeaponHolder.position.set(0, 0.85, 0);
+    rootGroup.add(soloWeaponHolder);
+
+    const CLASS_CONFIGS = {
+      sm: {
+        name: '소드마스터 (CHR-SM-001)',
+        url: './CHR-SM-001_rigged_web.glb',
+        defaultWeapon: 'kat',
+        defaultAnim: 'Sword_Idle',
+        socketRot: [-35, -18, -22],
+        faceTargetY: 1.56,
+        catalog: {
+          combat: [
+            ['Sword_Idle', '검성 정안 대기'],
+            ['Sword_Attack', '발도 일섬'],
+            ['Sword_Regular_Combo', '성흔 4연 쾌검무'],
+            ['Sword_Heavy_Combo', '천성 비연 연참'],
+            ['Sword_Dash', '질풍 섬광 돌진'],
+            ['Sword_Block', '가드/패링'],
+          ],
+          move: [
+            ['Idle_Loop', '평상 대기'],
+            ['Walk_Loop', '걷기'],
+            ['Jog_Fwd_Loop', '구보'],
+            ['Sprint_Loop', '전력 질주'],
+            ['Roll', '구르기 회피'],
+            ['Jump_Start', '점프'],
+          ],
+          emote: [
+            ['Hit_Knockback', '피격'],
+            ['Death01', '사망'],
+            ['Idle_FoldArms_Loop', '팔짱 끼기'],
+            ['Consume', '포션 사용'],
+            ['none', 'A-Pose'],
+          ],
+        },
+      },
+      arc: {
+        name: '아크메이지 (CHR-ARC-001)',
+        url: './CHR-ARC-001_rigged_web.glb',
+        defaultWeapon: 'stf',
+        defaultAnim: 'Idle_Torch_Loop',
+        socketRot: [78, -13, 5],
+        faceTargetY: 1.49,
+        catalog: {
+          combat: [
+            ['Idle_Torch_Loop', '지팡이 들기'],
+            ['Spell_Simple_Idle_Loop', '마법 대기'],
+            ['Spell_Simple_Enter', '마법 준비'],
+            ['Spell_Simple_Shoot', '마법 발사'],
+            ['Spell_Simple_Exit', '마법 마무리'],
+            ['OverhandThrow', '구체 투척'],
+            ['Interact', '마법진 펼치기'],
+          ],
+          move: [
+            ['Idle_Loop', '평상 대기'],
+            ['Walk_Formal_Loop', '우아한 걸음'],
+            ['Jog_Fwd_Loop', '구보'],
+            ['Sprint_Loop', '전력 질주'],
+            ['Roll', '구르기 회피'],
+            ['Jump_Start', '점프'],
+          ],
+          emote: [
+            ['Hit_Knockback', '피격'],
+            ['Death01', '사망'],
+            ['Consume', '포션 사용'],
+            ['none', 'A-Pose'],
+          ],
+        },
+      },
+      bsk: {
+        name: '버서커 (CHR-BSK-001)',
+        url: './CHR-BSK-001_rigged_web.glb',
+        defaultWeapon: 'gsw',
+        defaultAnim: 'Sword_Idle',
+        socketBone: 'Socket_RightHand',
+        socketRot: [-35, -18, -22],
+        faceTargetY: 1.71,
+        catalog: {
+          combat: [
+            ['Sword_Idle', '전투 대기'],
+            ['Sword_Heavy_Combo', '광폭 대검 콤보'],
+            ['Sword_Regular_Combo', '연속 베기'],
+            ['Sword_Attack', '강타 베기'],
+            ['Sword_Dash', '돌진 참격'],
+            ['Sword_Block', '대검 방어'],
+          ],
+          move: [
+            ['Idle_Loop', '평상 대기'],
+            ['Walk_Loop', '걷기'],
+            ['Jog_Fwd_Loop', '구보'],
+            ['Sprint_Loop', '전력 질주'],
+            ['Roll', '구르기 회피'],
+            ['Jump_Start', '점프'],
+          ],
+          emote: [
+            ['Hit_Knockback', '피격'],
+            ['Death01', '사망'],
+            ['Idle_FoldArms_Loop', '팔짱 끼기'],
+            ['Consume', '포션 사용'],
+            ['none', 'A-Pose'],
+          ],
+        },
+      },
+      rng: {
+        name: '레인저 (CHR-RNG-001)',
+        url: './CHR-RNG-001_rigged_web.glb',
+        defaultWeapon: 'bow',
+        defaultAnim: 'Bow_Idle_Loop',
+        socketBone: 'Socket_LeftHand',
+        socketRot: [-10, 43, 14],
+        faceTargetY: 1.52,
+        catalog: {
+          combat: [
+            ['Bow_Idle_Loop', '활 전투 대기'],
+            ['Bow_Aim_Neutral', '정밀 조준'],
+            ['Bow_Shoot', '화살 발사'],
+            ['Bow_Reload', '화살통 속사 장전'],
+            ['OverhandThrow', '속사 투척'],
+          ],
+          move: [
+            ['Idle_Loop', '평상 대기'],
+            ['Walk_Formal_Loop', '걷기'],
+            ['Jog_Fwd_Loop', '구보'],
+            ['Sprint_Loop', '전력 질주'],
+            ['Roll', '구르기 회피'],
+            ['Slide_Loop', '슬라이딩 회피'],
+            ['NinjaJump_Start', '아크로바틱 도약'],
+            ['Jump_Start', '점프'],
+          ],
+          emote: [
+            ['Hit_Knockback', '피격'],
+            ['Death01', '사망'],
+            ['Consume', '포션 사용'],
+            ['none', 'A-Pose'],
+          ],
+        },
+      },
+    };
+
+    const WEAPON_URLS = {
+      kat: { url: './WPN-KAT-001_opt.glb', label: 'WPN-KAT-001_opt.glb', soloScale: 1.25 },
+      stf: { url: './WPN-STF-001_opt.glb', label: 'WPN-STF-001_opt.glb', soloScale: 0.85 },
+      gsw: { url: './WPN-GSW-001_opt.glb', label: 'WPN-GSW-001_opt.glb', soloScale: 0.95 },
+      bow: { url: './WPN-BOW-001_opt.glb', label: 'WPN-BOW-001_opt.glb', soloScale: 1.05 },
+    };
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    const loadedClasses = {};
+    const weaponModels = {};
+
+    // Rollback switch: set ENABLE_DYNAMIC_BOWSTRING_DEFAULT = false (or click "활시위 연동" in HUD,
+    // or restore viewer/index.pre_bowstring.html) to revert 100% to static WPN-BOW-001_opt.glb bowstring!
+    const ENABLE_DYNAMIC_BOWSTRING_DEFAULT = true;
+    let dynamicBowstringEnabled = ENABLE_DYNAMIC_BOWSTRING_DEFAULT;
+
+    let currentClassKey = 'sm';
+    let currentWeaponKey = 'kat';
+    let currentViewMode = 'both';
+    let charObj = null;
+    let weaponObj = null;
+    let rightHandSocketBone = null;
+    let drawStringHandBone = null;
+    let bowStringState = null;
+    let headMorphMesh = null;
+    let mixer = null;
+    let actions = {};
+    let activeAction = null;
+    let currentAnimName = 'none';
+    let exprMode = 'auto';
+    let animSpeed = 1.0;
+    let wireframe = false;
+    let turntable = false;
+    let chrTris = 0;
+    let wpnTris = 0;
+    let jointCount = 0;
+    let morphCount = 0;
+
+    function countStats(obj) {
+      let tris = 0, joints = 0, mMesh = null, mCount = 0;
+      obj.traverse((c) => {
+        if (c.isMesh && c.geometry) {
+          const g = c.geometry;
+          tris += g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
+          if (c.morphTargetDictionary && Object.keys(c.morphTargetDictionary).length > 0) {
+            mMesh = c;
+            mCount = Object.keys(c.morphTargetDictionary).length;
+          }
+        }
+        if (c.isBone) joints += 1;
+      });
+      return { tris: Math.round(tris), joints, mMesh, mCount };
+    }
+
+    function applySocketFineTune() {
+      const rx = Number(document.getElementById('rx').value);
+      const ry = Number(document.getElementById('ry').value);
+      const rz = Number(document.getElementById('rz').value);
+      const sc = Number(document.getElementById('sc').value);
+      document.getElementById('v-rx').textContent = `${rx}°`;
+      document.getElementById('v-ry').textContent = `${ry}°`;
+      document.getElementById('v-rz').textContent = `${rz}°`;
+      document.getElementById('v-sc').textContent = sc.toFixed(2);
+      weaponPivot.rotation.set(THREE.MathUtils.degToRad(rx), THREE.MathUtils.degToRad(ry), THREE.MathUtils.degToRad(rz));
+      weaponPivot.scale.setScalar(sc);
+    }
+
+    ['rx', 'ry', 'rz', 'sc'].forEach((id) => document.getElementById(id).addEventListener('input', applySocketFineTune));
+
+    document.getElementById('anim-speed').addEventListener('input', (e) => {
+      animSpeed = Number(e.target.value);
+      document.getElementById('v-speed').textContent = `${animSpeed.toFixed(2)}x`;
+      if (mixer) mixer.timeScale = animSpeed;
+    });
+
+    function playAnim(name) {
+      currentAnimName = name;
+      document.querySelectorAll('#anim-combat button, #anim-move button, #anim-emote button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.anim === name);
+      });
+      document.getElementById('active-anim-label').textContent = name === 'none' ? 'Rest A-Pose' : name;
+      if (!mixer) return;
+      if (name === 'none') {
+        mixer.stopAllAction();
+        activeAction = null;
+        return;
+      }
+      const next = actions[name];
+      if (!next) return;
+      next.reset();
+      next.setLoop(THREE.LoopRepeat, Infinity);
+      next.play();
+      if (activeAction && activeAction !== next) next.crossFadeFrom(activeAction, 0.22, false);
+      activeAction = next;
+    }
+
+    document.querySelectorAll('#expr-buttons button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        exprMode = btn.dataset.expr;
+        document.querySelectorAll('#expr-buttons button').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('active-expr-label').textContent = exprMode === 'auto' ? 'Auto-Sync' : exprMode;
+      });
+    });
+
+    let elapsedTotal = 0, nextBlinkAt = 2.6;
+    function updateFacialExpressions(dt) {
+      if (!headMorphMesh || !headMorphMesh.morphTargetDictionary || !headMorphMesh.morphTargetInfluences) return;
+      elapsedTotal += dt;
+      const dict = headMorphMesh.morphTargetDictionary;
+      const inf = headMorphMesh.morphTargetInfluences;
+      const targets = {};
+      for (const k of Object.keys(dict)) targets[k] = 0.0;
+
+      let blinkVal = 0.0;
+      const bt = elapsedTotal - nextBlinkAt;
+      if (bt >= 0 && bt <= 0.17) blinkVal = Math.sin((bt / 0.17) * Math.PI);
+      else if (bt > 0.17) nextBlinkAt = elapsedTotal + 2.8 + Math.random() * 2.2;
+
+      if (exprMode === 'auto') {
+        if (['Sword_Regular_Combo', 'Sword_Heavy_Combo', 'Sword_Dash', 'Sword_Attack', 'Spell_Simple_Shoot', 'Bow_Shoot', 'Bow_Reload', 'OverhandThrow'].includes(currentAnimName)) {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsedTotal * 6.5);
+          targets.Fierce = 0.72;
+          targets.Shout = 0.28 + 0.50 * Math.pow(pulse, 2.0);
+          targets.Blink = blinkVal * 0.25;
+        } else if (['Sword_Idle', 'Sword_Block', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Enter', 'Bow_Aim_Neutral', 'Bow_Idle_Loop'].includes(currentAnimName)) {
+          targets.Fierce = 0.36;
+          targets.Blink = blinkVal;
+        } else if (['Hit_Knockback', 'Death01'].includes(currentAnimName)) {
+          targets.Hit = 0.90;
+        } else if (['Idle_FoldArms_Loop', 'Idle_Loop', 'Idle_Torch_Loop', 'Walk_Formal_Loop', 'Consume'].includes(currentAnimName)) {
+          targets.CalmSmile = 0.32;
+          targets.Blink = blinkVal;
+        } else {
+          targets.Blink = blinkVal;
+        }
+      } else if (exprMode !== 'Neutral' && exprMode in targets) {
+        targets[exprMode] = 1.0;
+      }
+
+      const speed = Math.min(1.0, dt * 11.0);
+      for (const [k, idx] of Object.entries(dict)) {
+        inf[idx] = (inf[idx] || 0) + ((targets[k] || 0) - (inf[idx] || 0)) * speed;
+      }
+    }
+
+    function setCameraPreset(preset) {
+      ['cam-full', 'cam-face', 'cam-action', 'cam-back'].forEach((id) => document.getElementById(id).classList.remove('active'));
+      const cfg = CLASS_CONFIGS[currentClassKey];
+      if (preset === 'face') {
+        document.getElementById('cam-face').classList.add('active');
+        let tx = 0.0, ty = cfg.faceTargetY, tz = 0.02;
+        if (charObj) {
+          if (mixer) mixer.update(0.0);
+          charObj.updateMatrixWorld(true);
+          let hb = null;
+          charObj.traverse((n) => { if (!hb && n.isBone && n.name === 'Head') hb = n; });
+          if (hb) {
+            const hp = new THREE.Vector3();
+            hb.getWorldPosition(hp);
+            tx = hp.x;
+            ty = hp.y + 0.075;
+            tz = hp.z + 0.04;
+          }
+        }
+        controls.target.set(tx, ty, tz);
+        camera.position.set(tx + 0.05, ty + 0.03, tz + 0.80);
+      } else if (preset === 'action') {
+        document.getElementById('cam-action').classList.add('active');
+        controls.target.set(0.0, 0.96, 0.0);
+        camera.position.set(1.75, 1.32, 2.25);
+      } else if (preset === 'back') {
+        document.getElementById('cam-back').classList.add('active');
+        controls.target.set(0.0, 1.00, 0.0);
+        camera.position.set(-0.25, 1.25, -2.95);
+      } else {
+        document.getElementById('cam-full').classList.add('active');
+        controls.target.set(0.0, 0.95, 0.0);
+        camera.position.set(0.85, 1.25, 3.05);
+      }
+      controls.update();
+    }
+
+    document.getElementById('cam-full').onclick = () => setCameraPreset('full');
+    document.getElementById('cam-face').onclick = () => setCameraPreset('face');
+    document.getElementById('cam-action').onclick = () => setCameraPreset('action');
+    document.getElementById('cam-back').onclick = () => setCameraPreset('back');
+    document.getElementById('btn-bloom').onclick = (e) => {
+      bloomEnabled = !bloomEnabled;
+      e.target.classList.toggle('active', bloomEnabled);
+    };
+
+    function setupDynamicBowstringRig(bowScene) {
+      let strMesh = null;
+      bowScene.traverse((c) => {
+        if (c.isMesh && c.name && c.name.includes('AstralString')) strMesh = c;
+      });
+      if (!strMesh || !strMesh.geometry) return null;
+
+      const staticGeom = strMesh.geometry;
+      staticGeom.computeBoundingBox();
+      const bb = staticGeom.boundingBox;
+      const midX = 0.5 * (bb.min.x + bb.max.x);
+      const restZ = 0.5 * (bb.min.z + bb.max.z);
+      const topY = bb.max.y;
+      const botY = bb.min.y;
+      const rad = Math.max(0.0019, 0.5 * (bb.max.x - bb.min.x));
+
+      const RAD_SEGS = 8;
+      const RINGS = 5; // [botTip, lowerMid, fingerNock, upperMid, topTip]
+      const dynGeom = new THREE.BufferGeometry();
+      const posArr = new Float32Array(RINGS * RAD_SEGS * 3);
+      const nrmArr = new Float32Array(RINGS * RAD_SEGS * 3);
+      const indices = [];
+      for (let r = 0; r < RINGS - 1; r++) {
+        for (let s = 0; s < RAD_SEGS; s++) {
+          const sn = (s + 1) % RAD_SEGS;
+          const a = r * RAD_SEGS + s;
+          const b = r * RAD_SEGS + sn;
+          const c = (r + 1) * RAD_SEGS + sn;
+          const d = (r + 1) * RAD_SEGS + s;
+          indices.push(a, b, c, a, c, d);
+        }
+      }
+      dynGeom.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      dynGeom.setAttribute('normal', new THREE.BufferAttribute(nrmArr, 3));
+      dynGeom.setIndex(indices);
+
+      // Build matching nocked Astral Crystal Arrow (01.png right-bottom callout: dark shaft + gold collar + glowing sapphire arrowhead + white fletching)
+      const arrowGroup = new THREE.Group();
+      arrowGroup.name = 'WPN_Bow_DynamicAstralArrow';
+      arrowGroup.visible = false;
+      const ARROW_LEN = 0.76;
+      const shaftMat = new THREE.MeshStandardMaterial({ color: 0x1a1d2b, metalness: 0.25, roughness: 0.34 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xdfc48a, metalness: 0.95, roughness: 0.18 });
+      const gemMat = new THREE.MeshStandardMaterial({ color: 0x2878ff, emissive: 0x4ca8ff, emissiveIntensity: 2.8, metalness: 0.15, roughness: 0.06 });
+      const featherMat = new THREE.MeshStandardMaterial({ color: 0xeef2fb, metalness: 0.02, roughness: 0.55, side: THREE.DoubleSide });
+
+      // Arrow local +Z points from nock (0,0,0) forward toward arrowhead (0,0,+ARROW_LEN)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, ARROW_LEN, 8), shaftMat);
+      shaft.rotation.x = Math.PI * 0.5;
+      shaft.position.z = ARROW_LEN * 0.5;
+      arrowGroup.add(shaft);
+
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0056, 0.0046, 0.036, 8), goldMat);
+      collar.rotation.x = Math.PI * 0.5;
+      collar.position.z = ARROW_LEN - 0.015;
+      arrowGroup.add(collar);
+
+      const nockCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0048, 0.0052, 0.022, 8), goldMat);
+      nockCap.rotation.x = Math.PI * 0.5;
+      nockCap.position.z = 0.012;
+      arrowGroup.add(nockCap);
+
+      const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), gemMat);
+      tip.scale.set(0.62, 0.38, 2.35);
+      tip.position.z = ARROW_LEN + 0.024;
+      arrowGroup.add(tip);
+
+      for (let k = 0; k < 3; k++) {
+        const vane = new THREE.Mesh(new THREE.PlaneGeometry(0.017, 0.082), featherMat);
+        const ang = (k * Math.PI * 2) / 3;
+        vane.rotation.x = Math.PI * 0.5;
+        vane.rotation.y = ang;
+        vane.position.set(Math.sin(ang) * 0.008, Math.cos(ang) * 0.008, 0.068);
+        arrowGroup.add(vane);
+      }
+      strMesh.parent.add(arrowGroup);
+
+      strMesh.frustumCulled = false;
+      const state = { strMesh, staticGeom, dynGeom, arrowGroup, midX, restZ, topY, botY, rad, smoothWeight: 0 };
+      writeBowstringVertices(state, midX, 0.0, restZ);
+      if (dynamicBowstringEnabled) strMesh.geometry = dynGeom;
+      return state;
+    }
+
+    function writeBowstringVertices(st, nockX, nockY, nockZ) {
+      const RAD_SEGS = 8;
+      const pts = [
+        [st.midX, st.botY, st.restZ],
+        [0.5 * (st.midX + nockX), 0.5 * (st.botY + nockY), 0.5 * (st.restZ + nockZ)],
+        [nockX, nockY, nockZ],
+        [0.5 * (nockX + st.midX), 0.5 * (nockY + st.topY), 0.5 * (nockZ + st.restZ)],
+        [st.midX, st.topY, st.restZ],
+      ];
+      const pos = st.dynGeom.attributes.position;
+      const nrm = st.dynGeom.attributes.normal;
+      for (let r = 0; r < 5; r++) {
+        const [cx, cy, cz] = pts[r];
+        for (let s = 0; s < RAD_SEGS; s++) {
+          const ang = (s / RAD_SEGS) * Math.PI * 2;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const idx = r * RAD_SEGS + s;
+          pos.setXYZ(idx, cx + ca * st.rad, cy, cz + sa * st.rad);
+          nrm.setXYZ(idx, ca, 0, sa);
+        }
+      }
+      pos.needsUpdate = true;
+      nrm.needsUpdate = true;
+    }
+
+    const _handWorld = new THREE.Vector3();
+    const _handLocal = new THREE.Vector3();
+    const _nockPos = new THREE.Vector3();
+    const _restTarget = new THREE.Vector3();
+
+    function setDynamicBowstring(enabled) {
+      dynamicBowstringEnabled = enabled;
+      const btn = document.getElementById('btn-bowstring');
+      if (btn) btn.classList.toggle('active', enabled);
+      if (!bowStringState) return;
+      if (enabled) {
+        bowStringState.strMesh.geometry = bowStringState.dynGeom;
+        writeBowstringVertices(bowStringState, bowStringState.midX, 0.0, bowStringState.restZ);
+      } else {
+        bowStringState.strMesh.geometry = bowStringState.staticGeom;
+        bowStringState.arrowGroup.visible = false;
+      }
+    }
+
+    document.getElementById('btn-bowstring').onclick = () => setDynamicBowstring(!dynamicBowstringEnabled);
+
+    function smooth01(x) {
+      const t = Math.max(0, Math.min(1, x));
+      return t * t * (3 - 2 * t);
+    }
+
+    function updateDynamicBowstring(dt) {
+      if (!bowStringState || !dynamicBowstringEnabled) return;
+      const st = bowStringState;
+      const activeBow = (
+        currentClassKey === 'rng' &&
+        currentWeaponKey === 'bow' &&
+        currentViewMode === 'both' &&
+        drawStringHandBone &&
+        activeAction
+      );
+      if (!activeBow) {
+        if (st.smoothWeight > 0.001) {
+          st.smoothWeight = 0;
+          writeBowstringVertices(st, st.midX, 0.0, st.restZ);
+        }
+        st.arrowGroup.visible = false;
+        return;
+      }
+
+      const clip = activeAction.getClip();
+      const dur = Math.max(0.001, clip.duration);
+      const u = ((activeAction.time % dur) + dur) % dur / dur;
+
+      let targetW = 0.0;
+      let twangZ = 0.0;
+      let showArrow = false;
+
+      if (currentAnimName === 'Bow_Aim_Neutral') {
+        targetW = 1.0;
+        showArrow = true;
+      } else if (currentAnimName === 'Bow_Shoot') {
+        if (u >= 0.14 && u < 0.58) {
+          targetW = u < 0.22 ? smooth01((u - 0.14) / 0.08) : 1.0;
+          showArrow = true;
+        } else if (u >= 0.58 && u < 0.78) {
+          const du = u - 0.58;
+          targetW = du < 0.022 ? 1.0 - (du / 0.022) : 0.0;
+          twangZ = -0.030 * Math.exp(-du * 24.0) * Math.sin(du * 165.0);
+        }
+      } else if (currentAnimName === 'Bow_Reload') {
+        if (u >= 0.44 && u < 0.74) {
+          targetW = u < 0.51 ? smooth01((u - 0.44) / 0.07) : 1.0;
+          showArrow = true;
+        } else if (u >= 0.74 && u < 0.92) {
+          const du = u - 0.74;
+          targetW = du < 0.022 ? 1.0 - (du / 0.022) : 0.0;
+          twangZ = -0.028 * Math.exp(-du * 24.0) * Math.sin(du * 165.0);
+        }
+      }
+
+      // Snap instantaneously on release; blend smoothly when hooking string
+      const rate = targetW < st.smoothWeight ? Math.min(1.0, dt * 45.0) : Math.min(1.0, dt * 18.0);
+      st.smoothWeight += (targetW - st.smoothWeight) * rate;
+
+      rootGroup.updateMatrixWorld(true);
+      drawStringHandBone.getWorldPosition(_handWorld);
+      _handLocal.copy(_handWorld);
+      st.strMesh.worldToLocal(_handLocal);
+
+      const pullX = THREE.MathUtils.clamp(_handLocal.x, -0.18, 0.18);
+      const pullY = THREE.MathUtils.clamp(_handLocal.y, st.botY * 0.42, st.topY * 0.42);
+      const pullZ = Math.max(st.restZ, Math.min(st.restZ + 0.54, _handLocal.z));
+
+      const nx = THREE.MathUtils.lerp(st.midX, pullX, st.smoothWeight);
+      const ny = THREE.MathUtils.lerp(0.0, pullY, st.smoothWeight);
+      const nz = THREE.MathUtils.lerp(st.restZ, pullZ, st.smoothWeight) + twangZ;
+
+      writeBowstringVertices(st, nx, ny, nz);
+
+      if (showArrow && st.smoothWeight > 0.06) {
+        st.arrowGroup.visible = true;
+        _nockPos.set(nx, ny, nz);
+        // Aim arrow cleanly from string nock through the bow riser arrow-rest pass (slightly above grip center, forward -Z in bow space!)
+        _restTarget.set(0.012, 0.018, -0.065);
+        st.arrowGroup.position.copy(_nockPos);
+        st.arrowGroup.lookAt(st.strMesh.parent.localToWorld(_restTarget.clone()));
+      } else {
+        st.arrowGroup.visible = false;
+      }
+    }
+
+    function selectWeapon(key) {
+      if (!weaponModels[key]) return;
+      currentWeaponKey = key;
+      ['kat', 'stf', 'gsw', 'bow'].forEach((k) => document.getElementById(`wpn-${k}`).classList.toggle('active', k === key));
+      while (weaponPivot.children.length) weaponPivot.remove(weaponPivot.children[0]);
+      weaponObj = weaponModels[key].scene;
+      wpnTris = weaponModels[key].tris;
+      weaponPivot.add(weaponObj);
+      if (currentViewMode === 'wpn') {
+        soloWeaponHolder.add(weaponPivot);
+        weaponPivot.rotation.set(0, 0, (key === 'stf' || key === 'bow') ? 0 : Math.PI / 2);
+        weaponPivot.scale.setScalar(WEAPON_URLS[key].soloScale);
+      } else if (rightHandSocketBone) {
+        rightHandSocketBone.add(weaponPivot);
+        applySocketFineTune();
+      }
+      weaponObj.visible = currentViewMode !== 'char';
+      updateTelemetry();
+    }
+
+    function updateTelemetry() {
+      document.getElementById('stat-tris').textContent = `${chrTris.toLocaleString()} / ${wpnTris.toLocaleString()}`;
+      document.getElementById('stat-rig').textContent = `${jointCount}b · ${morphCount} morphs`;
+      document.getElementById('stat-anims').textContent = `${Object.keys(actions).length} clips (CC0)`;
+      const cls = CLASS_CONFIGS[currentClassKey];
+      const wpnLabel = weaponModels[currentWeaponKey]?.label || '-';
+      statusEl.textContent = `Loaded: ${cls.name} + ${wpnLabel} | Drag to orbit, scroll to zoom`;
+    }
+
+    async function selectClass(key) {
+      const cfg = CLASS_CONFIGS[key];
+      if (!cfg) return;
+      currentClassKey = key;
+      ['sm', 'arc', 'bsk', 'rng'].forEach((k) => document.getElementById(`cls-${k}`).classList.toggle('active', k === key));
+
+      statusEl.textContent = `Loading ${cfg.name}...`;
+      if (!loadedClasses[key]) {
+        const gltf = await loader.loadAsync(`${cfg.url}?t=${Date.now()}`);
+        loadedClasses[key] = gltf;
+      }
+
+      if (charObj) {
+        if (weaponPivot.parent) weaponPivot.parent.remove(weaponPivot);
+        rootGroup.remove(charObj);
+      }
+      if (mixer) { mixer.stopAllAction(); mixer = null; }
+
+      const gltf = loadedClasses[key];
+      charObj = gltf.scene;
+      rootGroup.add(charObj);
+
+      const st = countStats(charObj);
+      chrTris = st.tris;
+      jointCount = st.joints;
+      headMorphMesh = st.mMesh;
+      morphCount = st.mCount;
+
+      rightHandSocketBone = null;
+      drawStringHandBone = null;
+      const targetSocketName = cfg.socketBone || 'Socket_RightHand';
+      charObj.traverse((n) => {
+        if (n.name === targetSocketName) rightHandSocketBone = n;
+        else if (!rightHandSocketBone && n.name === 'Socket_RightHand') rightHandSocketBone = n;
+        if (n.name === 'Socket_RightHand') drawStringHandBone = n;
+        else if (!drawStringHandBone && n.name === 'RightHand') drawStringHandBone = n;
+      });
+
+      // Apply optimal socket defaults for this class
+      document.getElementById('rx').value = cfg.socketRot[0];
+      document.getElementById('ry').value = cfg.socketRot[1];
+      document.getElementById('rz').value = cfg.socketRot[2];
+      applySocketFineTune();
+
+      // Rebuild animation catalog buttons for active class
+      actions = {};
+      activeAction = null;
+      ['anim-combat', 'anim-move', 'anim-emote'].forEach((id) => { document.getElementById(id).innerHTML = ''; });
+      if (gltf.animations?.length) {
+        mixer = new THREE.AnimationMixer(charObj);
+        mixer.timeScale = animSpeed;
+        for (const clip of gltf.animations) {
+          const cleanName = clip.name.replace(/\.\d+$/, '');
+          actions[cleanName] = mixer.clipAction(clip);
+        }
+        for (const [cat, items] of Object.entries(cfg.catalog)) {
+          const box = document.getElementById(`anim-${cat}`);
+          for (const [clipName, label] of items) {
+            if (clipName !== 'none' && !actions[clipName]) continue;
+            const btn = document.createElement('button');
+            btn.textContent = label;
+            btn.title = clipName;
+            btn.dataset.anim = clipName;
+            btn.onclick = () => playAnim(clipName);
+            box.appendChild(btn);
+          }
+        }
+        playAnim(actions[cfg.defaultAnim] ? cfg.defaultAnim : Object.keys(actions)[0]);
+      }
+
+      selectWeapon(cfg.defaultWeapon);
+      setMode(currentViewMode);
+      updateTelemetry();
+    }
+
+    function setMode(mode) {
+      currentViewMode = mode;
+      ['btn-both', 'btn-char', 'btn-wpn'].forEach((id) => document.getElementById(id).classList.remove('active'));
+      if (mode === 'both') {
+        document.getElementById('btn-both').classList.add('active');
+        if (charObj) charObj.visible = true;
+        if (weaponObj) {
+          weaponObj.visible = true;
+          if (rightHandSocketBone) rightHandSocketBone.add(weaponPivot);
+          applySocketFineTune();
+        }
+      } else if (mode === 'char') {
+        document.getElementById('btn-char').classList.add('active');
+        if (charObj) charObj.visible = true;
+        if (weaponObj) weaponObj.visible = false;
+      } else {
+        document.getElementById('btn-wpn').classList.add('active');
+        if (charObj) charObj.visible = false;
+        if (weaponObj) {
+          weaponObj.visible = true;
+          soloWeaponHolder.add(weaponPivot);
+          weaponPivot.rotation.set(0, 0, currentWeaponKey === 'stf' ? 0 : Math.PI / 2);
+          weaponPivot.scale.setScalar(WEAPON_URLS[currentWeaponKey].soloScale);
+        }
+        controls.target.set(0, 0.85, 0);
+        camera.position.set(0, 0.95, 2.35);
+        controls.update();
+      }
+    }
+
+    document.getElementById('cls-sm').onclick = () => selectClass('sm');
+    document.getElementById('cls-arc').onclick = () => selectClass('arc');
+    document.getElementById('cls-bsk').onclick = () => selectClass('bsk');
+    document.getElementById('cls-rng').onclick = () => selectClass('rng');
+    document.getElementById('wpn-kat').onclick = () => selectWeapon('kat');
+    document.getElementById('wpn-stf').onclick = () => selectWeapon('stf');
+    document.getElementById('wpn-gsw').onclick = () => selectWeapon('gsw');
+    document.getElementById('wpn-bow').onclick = () => selectWeapon('bow');
+    document.getElementById('btn-both').onclick = () => { setMode('both'); setCameraPreset('full'); };
+    document.getElementById('btn-char').onclick = () => { setMode('char'); setCameraPreset('full'); };
+    document.getElementById('btn-wpn').onclick = () => setMode('wpn');
+    document.getElementById('btn-wire').onclick = (e) => {
+      wireframe = !wireframe;
+      e.target.classList.toggle('active', wireframe);
+      rootGroup.traverse((c) => {
+        if (c.isMesh && c.material) {
+          (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => { m.wireframe = wireframe; });
+        }
+      });
+    };
+    document.getElementById('btn-turntable').onclick = (e) => {
+      turntable = !turntable;
+      e.target.classList.toggle('active', turntable);
+    };
+
+    async function initStudio() {
+      const bust = `?t=${Date.now()}`;
+      for (const [k, info] of Object.entries(WEAPON_URLS)) {
+        try {
+          const gltf = await loader.loadAsync(`${info.url}${bust}`);
+          weaponModels[k] = { scene: gltf.scene, tris: countStats(gltf.scene).tris, label: info.label };
+          if (k === 'bow') bowStringState = setupDynamicBowstringRig(gltf.scene);
+        } catch (_) {}
+      }
+      // Check URL query ?class=arc to jump directly to Archmage!
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('class');
+      const startCls = CLASS_CONFIGS[q] ? q : 'sm';
+      await selectClass(startCls);
+      setCameraPreset('full');
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (mixer) mixer.update(dt);
+      updateDynamicBowstring(dt);
+      updateFacialExpressions(dt);
+      if (turntable) rootGroup.rotation.y += 0.007;
+      controls.update();
+      if (bloomEnabled) composer.render();
+      else renderer.render(scene, camera);
+    }
+
+    document.getElementById('toggle-hud').onclick = (e) => { const h = document.querySelector('.hud'); h.classList.toggle('hidden'); e.target.textContent = h.classList.contains('hidden') ? 'UI 보이기' : 'UI 숨기기'; };
+    initStudio();
+    animate();
+  </script>
+</body>
+</html>
