@@ -336,13 +336,18 @@
         name: '버서커 (CHR-BSK-001)',
         url: './CHR-BSK-001_rigged_web.glb',
         defaultWeapon: 'gsw',
-        defaultAnim: 'Sword_Idle',
+        defaultAnim: 'Idle_Loop',
         socketBone: 'Socket_RightHand',
         socketRot: [-35, -18, -22],
         faceTargetY: 1.71,
         catalog: {
           combat: [
-            ['Sword_Idle', '전투 대기'],
+            ['Idle_Loop', '대검 어깨 거치 (신규 평상)'],
+            ['Sword_Idle', '전투 대기 (기존 유지)'],
+            ['Skill_BloodCleave', '혈염 대파참 (신규)'],
+            ['Skill_FuryCharge', '폭열 돌진 (신규)'],
+            ['Skill_BerserkRoar', '광폭화 포효 (신규)'],
+            ['Skill_AbyssAnnihilate', '심연의 멸절참 (신규)'],
             ['Sword_Heavy_Combo', '광폭 대검 콤보'],
             ['Sword_Regular_Combo', '연속 베기'],
             ['Sword_Attack', '강타 베기'],
@@ -350,7 +355,6 @@
             ['Sword_Block', '대검 방어'],
           ],
           move: [
-            ['Idle_Loop', '평상 대기'],
             ['Walk_Loop', '걷기'],
             ['Jog_Fwd_Loop', '구보'],
             ['Sprint_Loop', '전력 질주'],
@@ -524,10 +528,10 @@
       else if (bt > 0.17) nextBlinkAt = elapsedTotal + 2.8 + Math.random() * 2.2;
 
       if (exprMode === 'auto') {
-        if (['Sword_Regular_Combo', 'Sword_Heavy_Combo', 'Sword_Dash', 'Sword_Attack', 'Spell_Simple_Shoot', 'Bow_Shoot', 'Bow_Reload', 'OverhandThrow'].includes(currentAnimName)) {
+        if (['Sword_Regular_Combo', 'Sword_Heavy_Combo', 'Sword_Dash', 'Sword_Attack', 'Skill_BloodCleave', 'Skill_FuryCharge', 'Skill_BerserkRoar', 'Skill_AbyssAnnihilate', 'Spell_Simple_Shoot', 'Bow_Shoot', 'Bow_Reload', 'OverhandThrow'].includes(currentAnimName)) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsedTotal * 6.5);
-          targets.Fierce = 0.72;
-          targets.Shout = 0.28 + 0.50 * Math.pow(pulse, 2.0);
+          targets.Fierce = 0.78;
+          targets.Shout = currentAnimName === 'Skill_BerserkRoar' ? 0.92 : (0.28 + 0.50 * Math.pow(pulse, 2.0));
           targets.Blink = blinkVal * 0.25;
         } else if (['Sword_Idle', 'Sword_Block', 'Spell_Simple_Idle_Loop', 'Spell_Simple_Enter', 'Bow_Aim_Neutral', 'Bow_Idle_Loop'].includes(currentAnimName)) {
           targets.Fierce = 0.36;
