@@ -1,0 +1,121 @@
+{
+  "updatedAt": "2027-01-03T00:18:00+09:00",
+  "entries": {
+    "hero_211": {
+      "status": "APPROVED",
+      "targetHeightM": 1.84,
+      "notes": "Day-1 공식 별빛 코트 소드마스터 (발도술 리메이크 완료 · 초보자 누더기 강제 덮어쓰기 해제 필요)"
+    },
+    "hero_212": {
+      "status": "APPROVED",
+      "targetHeightM": 1.88,
+      "notes": "Day-1 버서커 상시 전투자세 + 전용 7스킬 리메이크 완료"
+    },
+    "hero_222": {
+      "status": "APPROVED",
+      "targetHeightM": 1.74,
+      "notes": "Day-1 레인저 + 애쉬형 빙결·별빛 궁술 리메이크 완료"
+    },
+    "hero_232": {
+      "status": "APPROVED",
+      "targetHeightM": 1.73,
+      "notes": "Day-1 아크메이지(초반 아크 → 후반 우주 광역 마법) 리메이크 완료"
+    },
+    "npc_roche": {
+      "status": "MISMATCH",
+      "displayName": "브람 (성흔 대장장이)",
+      "legacyName": "볼칸 / 로쉐",
+      "targetHeightM": 1.88,
+      "conceptUrl": "../codex/concepts/npc_bram_blacksmith.webp",
+      "portraitUrl": "../assets/portraits/astral/bram.webp",
+      "notes": "[수정필수] 초상화·시안은 가죽 앞치마의 중년 인간 대장장이이나, 현재 인게임은 구형 Unity NPC(또는 실험브랜치 버서커 갑옷)로 시안과 불일치. 전용 3D 모델 제작 필요."
+    },
+    "npc_guild": {
+      "status": "MISMATCH",
+      "displayName": "하르트 (모험가 길드장)",
+      "legacyName": "베릭 / 존 파르크",
+      "targetHeightM": 1.86,
+      "conceptUrl": "../codex/concepts/npc_hart_guildmaster.webp",
+      "portraitUrl": "../assets/portraits/astral/hart.webp",
+      "notes": "[수정필수] 시안(네이비-골드 길드장 코트, 7.5등신)에 맞는 전용 3D 모델 필요. 현재 구형 SD Unity 모델."
+    },
+    "npc_leni": {
+      "status": "MISMATCH",
+      "displayName": "이리스 (달빛 약방 · 상점)",
+      "legacyName": "엘레나 / 레니",
+      "targetHeightM": 1.72,
+      "conceptUrl": "../codex/concepts/npc_iris_merchant.webp",
+      "portraitUrl": "../assets/portraits/astral/iris.webp",
+      "notes": "[수정필수] 시안(버건디-골드 약사 드레스, 7.5등신) 전용 3D 모델 및 고딕 약방 프롭 제작 필요."
+    },
+    "npc_levant": {
+      "status": "MISMATCH",
+      "displayName": "도리안 (거래소 중개인)",
+      "legacyName": "레반트",
+      "targetHeightM": 1.84,
+      "conceptUrl": "../codex/concepts/npc_dorian_exchange.webp",
+      "notes": "[수정필수] 시안 기반 전용 7.5등신 3D 모델 필요."
+    },
+    "npc_rote": {
+      "status": "MISMATCH",
+      "displayName": "루미나 (세공사 · 보석)",
+      "legacyName": "키건",
+      "targetHeightM": 1.72,
+      "conceptUrl": "../codex/concepts/npc_lumina_archivist.webp",
+      "notes": "[수정필수] 시안 기반 전용 7.5등신 3D 모델 필요."
+    },
+    "npc_zein": {
+      "status": "MISMATCH",
+      "displayName": "클레어 (성좌 보관관 · 창고)",
+      "legacyName": "제인",
+      "targetHeightM": 1.72,
+      "conceptUrl": "../codex/concepts/npc_lumina_archivist.webp",
+      "notes": "[수정필수] 시안 기반 전용 7.5등신 3D 모델 필요."
+    },
+    "npc_janet": {
+      "status": "MISMATCH",
+      "displayName": "아리아 (성좌 법관 · 안내)",
+      "legacyName": "자넷",
+      "targetHeightM": 1.73,
+      "conceptUrl": "../codex/concepts/npc_iris_merchant.webp",
+      "notes": "[수정필수] 전용 시안 확정 및 7.5등신 3D 모델 제작 필요."
+    },
+    "npc_gate_guard1": {
+      "status": "MISMATCH",
+      "displayName": "성채 근위병 (좌)",
+      "targetHeightM": 1.92,
+      "conceptUrl": "../codex/concepts/npc_citadel_guard.webp",
+      "notes": "[수정필수] 시안(은빛 고딕 판금 + 미늘창) 전용 3D 모델 필요."
+    },
+    "npc_gate_guard2": {
+      "status": "MISMATCH",
+      "displayName": "성채 근위병 (우)",
+      "targetHeightM": 1.92,
+      "conceptUrl": "../codex/concepts/npc_citadel_guard.webp",
+      "notes": "[수정필수] 시안(은빛 고딕 판금 + 미늘창) 전용 3D 모델 필요."
+    },
+    "npc_lightstone": {
+      "status": "TODO",
+      "displayName": "카시안 (투기장주)",
+      "legacyName": "심판의 성채기사 / 라이트 스톤",
+      "targetHeightM": 1.90,
+      "notes": "전용 2D 시안 제작 후 3D 모델링 예정."
+    },
+    "env_freecity_plaza_floor": {
+      "status": "MISMATCH",
+      "notes": "[수정필수] 기존 바닥이 화장실 타일 느낌이며 지나치게 파랗고 쨍함. 규칙 BAN-001/002에 따라 무채색 대형 불규칙 석판(S<=10%) + 어두운 밤 조도로 재제작 필요."
+    },
+    "env_freecity_fountain": {
+      "status": "MISMATCH",
+      "notes": "[수정필수] 중앙 분수대 실루엣·재질·불꽃·물 톤을 Day-1 시안과 어두운 밤 명암 규칙에 맞춰 고딕 석조 3D 에셋으로 업그레이드 필요."
+    },
+    "env_freecity_stalls_forge": {
+      "status": "MISMATCH",
+      "notes": "[수정필수] 이리스/클레어 상점, 브람 대장간, 화로 불꽃을 시안(fc_gothic_forge, fc_market_pavilion) 기반 전용 3D 모델로 교체 필요."
+    },
+    "env_freecity_buildings": {
+      "status": "REVIEW",
+      "notes": "fc_cathedral_guild / fc_gothic_colonnade 형태 시안 적합. 2K 노멀맵 + 야간 따뜻한 창문 불빛 점등 및 어두운 밤 주변 대비 최종 검수 필요."
+    }
+  }
+}

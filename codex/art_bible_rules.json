@@ -1,0 +1,126 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2027-01-03T00:18:00+09:00",
+  "project": "ASTRAL FALL",
+  "artDirection": {
+    "title": "동양 미형 7.5등신 세미 리얼리스틱 다크 판타지 + 별빛(성광)",
+    "references": ["Lost Ark", "Final Fantasy XVI", "Black Desert", "NieR:Automata", "Elden Ring"],
+    "coreMood": "어둡고 절제된 중세 고딕 석조 세계 속에, 건물 창문 불빛·화로·성광(별빛)만 또렷하게 살아나는 고대비 명암(Chiaroscuro)",
+    "brandPalette": [
+      { "name": "Midnight Black", "hex": "#0D1018", "role": "기본 암부·UI 배경·깊은 밤하늘" },
+      { "name": "Neutral Stone Dark", "hex": "#1B1C20", "role": "광장·성채 석재 기본 톤 (무채색, 파란기 금지!)" },
+      { "name": "Weathered Granite", "hex": "#2F3136", "role": "달빛 받는 석판·기둥 중간 톤 (채도 10% 이하)" },
+      { "name": "Antique Gold", "hex": "#C5A66B", "role": "고딕 금속 장식·UI 테두리·성흔 문양" },
+      { "name": "Lantern Amber", "hex": "#FFAE4A", "role": "야간 건물 창문·가로등·대장간 국소 발광 포인트" },
+      { "name": "Star Silver", "hex": "#DCE4EF", "role": "달빛 하이라이트·주인공 의상 포인트·대사 텍스트" },
+      { "name": "Astral Blue", "hex": "#769BFF", "role": "성광 스킬·원정 포탈·분수 성광 코어 (바닥 전체 도배 금지)" },
+      { "name": "Crimson Red", "hex": "#8B2635", "role": "길드·상점 휘장·보스 경고·잔식 포인트" }
+    ]
+  },
+  "colorAndLightingLaw": {
+    "floorAndStone": {
+      "maxSaturationPct": 10,
+      "maxBlueToRedRatio": 1.06,
+      "baseHexRange": ["#15161A", "#2A2C32"],
+      "patternRule": "대형 불규칙 풍화 석판(Large Irregular Weathered Flagstones) 필수. 균일한 작은 정사각형/방사형 격자('화장실 바닥') 절대 금지.",
+      "puddleRule": "빗물 반사는 국소적으로만, 전체 바닥이 파랗거나 거울처럼 쨍하게 번들거리지 않도록 절제"
+    },
+    "nightPlaza": {
+      "summary": "밤 광장은 전체적으로 확실히 어둡고 차분하게 두고, 건물 창문 불빛·가로등·대장간 불꽃 주변만 따뜻하게 돋보여야 한다.",
+      "hemiIntensityMax": 0.16,
+      "envMapIntensityMax": 0.26,
+      "sunMoonIntensityMax": 1.05,
+      "heroLightIntensityMax": 1.35,
+      "exposureTarget": 0.88,
+      "saturationShift": -0.10,
+      "warmPoolRadiusM": 12,
+      "shadowsRequiredOnPC": true
+    },
+    "dayAndWeather": {
+      "day": "과도한 원색 금지, 절제된 중세 유럽 석조 채도(S <= 28%) 유지",
+      "dusk": "석양 난색(#E88A48)은 수평선과 림라이트 위주, 석재 그림자는 깊은 차콜 유지",
+      "rain": "어두운 젖은 석판 + 난색 가로등 반사 강조, 전체 노출 -15%"
+    }
+  },
+  "scaleAndProportionLaw": {
+    "humanProportion": "7.5등신 동양/한국형 세미 리얼리즘 통일 (SD 치비·카툰 체형 절대 금지)",
+    "heightsMeters": [
+      { "group": "주인공 남성 (소드마스터 · 버서커)", "minM": 1.80, "maxM": 1.88, "note": "표준 기준자 1.82m" },
+      { "group": "주인공 여성 (아크메이지 · 레인저)", "minM": 1.70, "maxM": 1.76, "note": "7.5등신 슬림 실루엣" },
+      { "group": "마을 NPC 남성 (브람 · 하르트 · 도리안 · 근위병)", "minM": 1.78, "maxM": 1.94, "note": "주인공과 동일 7.5등신" },
+      { "group": "마을 NPC 여성 (이리스 · 루미나 · 클레어 · 아리아)", "minM": 1.66, "maxM": 1.76, "note": "주인공과 동일 7.5등신" },
+      { "group": "일반 몬스터 (Act 0~2 기준)", "minM": 1.40, "maxM": 2.40, "note": "군중 가독성 유지" },
+      { "group": "중간 보스 (바렌 · 실반 · 처형자 등)", "minM": 2.60, "maxM": 3.60, "note": "플레이어 1.5~2배 위압감" },
+      { "group": "핵심 최종 보스 (에레보스 · 미레아 · 카게로우 등)", "minM": 3.60, "maxM": 7.60, "note": "제8의 별 P2 최대 7.6m" },
+      { "group": "단층 고딕 상점/아치", "minM": 4.20, "maxM": 5.50, "note": "인물 2.5배 층고" },
+      { "group": "광장 회랑/성당/성문", "minM": 13.5, "maxM": 22.0, "note": "원경 랜드마크 스케일" }
+    ]
+  },
+  "audioAndVoiceLaw": {
+    "loudnessTargets": {
+      "bgmLufs": -16,
+      "sfxLufs": -10,
+      "voiceLufs": -9,
+      "ambienceLufs": -24
+    },
+    "sfxDesignRule": "가벼운 8비트/아케이드 삐빅 소리 금지. 타격·스킬·보스 패턴은 반드시 [저역 임팩트(Sub/Punch) + 재질음(금속/석재/화염) + 공간 잔향] 3레이어로 묵직하게 설계.",
+    "voiceRules": {
+      "coveragePct": "핵심 컷신·보스·감정선 25~35% 선별 적용 (FULL)",
+      "noPlayerTokenInVoice": "FULL 보이스 대사에는 {PLAYER_NAME} 대신 자연스러운 호칭(자네/그대/모험가) 사용",
+      "maxCharsDialogue": 55,
+      "maxCharsBark": 32,
+      "tones": ["calm_weary", "cold_resolve", "urgent_shout", "tragic_whisper", "gruff_warm", "quiet_sorrow", "hollow_echo"]
+    }
+  },
+  "bannedAntiPatterns": [
+    {
+      "id": "BAN-001",
+      "category": "floor",
+      "rule": "화장실 타일형 바닥 금지",
+      "detail": "작고 균일한 정사각형 타일/방사형 격자 문양 금지. 반드시 대형 불규칙 풍화 석판(Flagstone) 사용."
+    },
+    {
+      "id": "BAN-002",
+      "category": "color",
+      "rule": "파란 바닥·과포화 쨍한 야간 조명 금지",
+      "detail": "바닥 알베도와 그림자에 푸른색을 중첩하지 말 것. 밤 광장은 어둡고 차분하게, 창문·가로등 불빛 주변만 국소 발광."
+    },
+    {
+      "id": "BAN-003",
+      "category": "npc",
+      "rule": "시안 불일치 임시 돌려막기 금지",
+      "detail": "초상화·전신 시안과 다른 기존 직업/보스 3D 모델을 임시로 덮어씌우지 말 것(예: 대장장이 브람에 버서커 갑옷 금지). 반드시 전용 시안 승인 후 제작."
+    },
+    {
+      "id": "BAN-004",
+      "category": "props",
+      "rule": "프로토타입 박스 프롭 & 원형 스프라이트 불 금지",
+      "detail": "민무늬 직육면체 상점·네온 구슬 5개·빨간 사각형 화로·원형 주황 스프라이트 불꽃 금지."
+    },
+    {
+      "id": "BAN-005",
+      "category": "buildings",
+      "rule": "불 꺼진 야간 건물 & 노멀맵 없는 저화질 석조 금지",
+      "detail": "야간 씬 배경 건물은 2K 이상 샤픈 알베도 + 노멀맵 + 따뜻한 창문 발광(Emissive) 필수."
+    },
+    {
+      "id": "BAN-006",
+      "category": "naming",
+      "rule": "구 명칭과 정본 명칭 혼용 금지",
+      "detail": "game_data.json 구명칭(볼칸·베릭·엘레나 등)과 정본(브람·하르트·이리스) 불일치를 방치하지 말고 도감 기준으로 통일."
+    },
+    {
+      "id": "BAN-007",
+      "category": "workflow",
+      "rule": "도감 미등록·미동기화 작업 금지",
+      "detail": "눈에 보이거나 귀에 들리는 모든 변경사항은 반드시 sync_astral_codex.mjs로 어드민 도감과 동기화 후 보고."
+    }
+  ],
+  "mandatoryAiWorkflow": [
+    "1. 작업 시작 전 lso-webclient/codex/art_bible_rules.json 과 codex_catalog.json(및 AGENTS.md)을 반드시 읽는다.",
+    "2. 새 캐릭터·NPC·몬스터·건물·프롭·바닥·사운드는 3D/코드 구현 전 2D 시안 또는 오디오 스펙을 도감에 먼저 등록하고 승인(APPROVED) 받는다.",
+    "3. 색채·채도·야간 조도·신장 비율·금지사항(BAN-001~007)을 100% 준수해 구현한다.",
+    "4. 작업 완료 직후 `node scripts/sync_astral_codex.mjs`를 실행해 어드민 도감 카탈로그와 규칙 문서를 최신 상태로 갱신한다.",
+    "5. 어드민(/admin/)과 인게임 양쪽에서 [2D 시안 ↔ 실제 3D/사운드] 일치 여부 및 FPS를 직접 검증한 뒤 보고한다."
+  ]
+}
